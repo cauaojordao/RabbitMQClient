@@ -1,0 +1,50 @@
+﻿version: "3.9"
+
+services:
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: rabbitmq
+    hostname: rabbitmq
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    environment:
+      RABBITMQ_DEFAULT_USER: guest
+      RABBITMQ_DEFAULT_PASS: guest
+    networks:
+      - rabbitnet
+
+  rabbitmq.producer:
+    image: rabbitmq.producer
+    build:
+      context: .
+      dockerfile: RabbitMQ.Producer/Dockerfile
+    depends_on:
+      - rabbitmq
+    environment:
+      - RABBITMQ_HOST=rabbitmq
+      - RABBITMQ_PORT=5672
+      - RABBITMQ_USER=guest
+      - RABBITMQ_PASS=guest
+    networks:
+      - rabbitnet
+        
+  rabbitmq.consumer:
+    image: rabbitmq.consumer
+    build:
+      context: .
+      dockerfile: RabbitMQ.Consumer/Dockerfile
+    depends_on:
+      - rabbitmq
+    environment:
+      - RABBITMQ_HOST=rabbitmq
+      - RABBITMQ_PORT=5672
+      - RABBITMQ_USER=guest
+      - RABBITMQ_PASS=guest
+    networks:
+      - rabbitnet
+
+networks:
+  rabbitnet:
+    driver: bridge
+
